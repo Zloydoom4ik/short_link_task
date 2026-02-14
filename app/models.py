@@ -57,7 +57,7 @@ class ErrorResponse(BaseModel):
 
 class StatsResponse(BaseModel):
     """Response model for URL statistics"""
-    short_url: str
+    code: str
     original_url: str
     clicks: int
     created_at: str
@@ -66,7 +66,7 @@ class StatsResponse(BaseModel):
         "json_schema_extra": {
             "examples": [
                 {
-                    "short_url": "abc123",
+                    "code": "abc123",
                     "original_url": "https://www.example.com",
                     "clicks": 42,
                     "created_at": "2025-02-14T10:30:00"

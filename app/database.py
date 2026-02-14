@@ -24,7 +24,8 @@ def init_database() -> None:
             )
         """)
         cursor.execute("""
-            CREATE INDEX IF NOT EXISTS idx_short_url ON urls(short_url)
+            CREATE INDEX IF NOT EXISTS idx_short_url
+            ON urls(short_url)
         """)
         conn.commit()
         logger.info("Database initialized successfully")
@@ -34,7 +35,7 @@ def init_database() -> None:
 def get_db_connection():
     """Context manager for database connections"""
     conn = sqlite3.connect(DATABASE_PATH)
-    conn.row_factory = sqlite3.Row  # Access columns by name
+    conn.row_factory = sqlite3.Row
     try:
         yield conn
     finally:
@@ -62,18 +63,25 @@ def get_url_by_short_url(short_url: str) -> Optional[str]:
     """Get original URL by short code and increment click counter"""
     with get_db_connection() as conn:
         cursor = conn.cursor()
+
         # Get URL
-        cursor.execute("SELECT original_url FROM urls WHERE short_url = ?", (short_url,))
+        cursor.execute(
+            "SELECT original_url FROM urls WHERE short_url = ?",
+            (short_url,)
+        )
         row = cursor.fetchone()
+
         if row:
             # Increment click counter
             cursor.execute(
-                "UPDATE urls SET clicks = clicks + 1 WHERE short_url = ?",
+                "UPDATE urls SET clicks = clicks + 1 "
+                "WHERE short_url = ?",
                 (short_url,)
             )
             conn.commit()
             logger.info(f"Retrieved URL for short_url: {short_url}")
             return row["original_url"]
+
         logger.warning(f"Short URL not found: {short_url}")
         return None
 
@@ -82,7 +90,10 @@ def short_url_exists(short_url: str) -> bool:
     """Check if short_url already exists in database"""
     with get_db_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("SELECT 1 FROM urls WHERE short_url = ?", (short_url,))
+        cursor.execute(
+            "SELECT 1 FROM urls WHERE short_url = ?",
+            (short_url,)
+        )
         return cursor.fetchone() is not None
 
 
@@ -91,11 +102,16 @@ def get_url_stats(short_url: str) -> Optional[Tuple[str, int, str]]:
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT original_url, clicks, created_at FROM urls WHERE short_url = ?",
+            "SELECT original_url, clicks, created_at "
+            "FROM urls WHERE short_url = ?",
             (short_url,)
         )
         row = cursor.fetchone()
 
         if row:
-            return (row["original_url"], row["clicks"], row["created_at"])
+            return (
+                row["original_url"],
+                row["clicks"],
+                row["created_at"]
+            )
         return None
